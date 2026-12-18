@@ -1,4 +1,6 @@
 // i copy paste opening the file coz don't know how to make it properly! ask gpt
+// well it is basically okay. different commands do different things so no need
+// for general file work
 package action
 
 import (

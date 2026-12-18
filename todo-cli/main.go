@@ -1,6 +1,7 @@
 package main
 
 import (
+	"flag"
 	"fmt"
 	"os"
 
@@ -9,13 +10,24 @@ import (
 )
 
 func main() {
-	cfg, err := config.ParseConfig(os.Args[1:])
+	os.Exit(run(os.Args[1:]))
+}
+
+func run(args []string) int {
+	cfg, err := config.ParseConfig(args)
 	if err != nil {
+		if err == flag.ErrHelp {
+			return 0
+		}
+
 		fmt.Println("Error: ", err)
-		return
+		return 2
 	}
 
 	if err := action.ProcessAction(cfg); err != nil {
 		fmt.Println("Error: ", err)
+		return 2
 	}
+
+	return 0
 }

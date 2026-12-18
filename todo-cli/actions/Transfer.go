@@ -1,6 +1,4 @@
-// Pollution of config
 // Think of buffering lines/replacing several writes!
-// Weird that defer operates not only with files but with os too!
 package action
 
 import (

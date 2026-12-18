@@ -1,4 +1,3 @@
-// Pollution of config
 package action
 
 import (
@@ -93,7 +92,6 @@ func ChangeInTmp(id int, line string, path string) (string, error) {
 
 	scanner := bufio.NewScanner(f)
 	for i, cur := range ScanWrapper(scanner) {
-		// How to avoid this hot-path second if?
 		if i+1 == id {
 			cur = line
 		}

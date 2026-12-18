@@ -1,7 +1,3 @@
-// For some reason it always asks me for
-// • Check the final tmp.Close() error before
-// returning success.
-// ???
 package action
 
 import (

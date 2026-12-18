@@ -1,5 +1,5 @@
-// Pollution of config
-// can do it via two whole scans; can't I do that via one scan and then two seek writes?
+// can do it via two whole scans;
+// can't I do that via one scan and then two seek writes?
 package action
 
 import (

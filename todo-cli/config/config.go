@@ -26,12 +26,16 @@ const (
 )
 
 const (
-	TodoFile  = "todo_test.txt"
-	TTodoFile = "todo_big_test.txt"
+	TodoFile  = "tasks.txt"
+	TTodoFile = "tasks_big.txt"
 )
 
-// I got only issues due to custom types here. Should i still use them?
+// I got only difficulties due to custom types here. Should i still use them?
 // In what situatuins?
+// Difficulties caused by wrong dependencies.  It should be
+// domain types not of config
+// Also there is no need in pointers here! DOn't do that
+// merely cause of idiomatic pattern
 type Config struct {
 	Action ActionEnum
 
@@ -52,6 +56,7 @@ func ParseConfig(args []string) (Config, error) {
 
 	// Do we need such tmp vars? of cfg.text = ...
 	// would be better?
+	// No, we needn't
 	var Action ActionEnum
 	var text *AddText
 	var id1 *TaskId
@@ -67,91 +72,70 @@ func ParseConfig(args []string) (Config, error) {
 
 	switch {
 	case fr.setFlags[showFlag], fr.setFlags[sFlag]:
-		{
-			Action = ShowAction
-			Path1 = filepath.Join(basePath, TodoFile)
-		}
+		Action = ShowAction
+		Path1 = filepath.Join(basePath, TodoFile)
 	case fr.setFlags[ShowFlag], fr.setFlags[SFlag]:
-		{
-			Action = SShowAction
-			Path1 = filepath.Join(basePath, TTodoFile)
-		}
+		Action = SShowAction
+		Path1 = filepath.Join(basePath, TTodoFile)
 	case fr.setFlags[addFlag], fr.setFlags[aFlag]:
-		{
-			Action = AddAction
-			text = new(AddText(fr.add))
-			Path1 = filepath.Join(basePath, TodoFile)
-		}
+		Action = AddAction
+		text = new(AddText(fr.add))
+		Path1 = filepath.Join(basePath, TodoFile)
 	case fr.setFlags[AddFlag], fr.setFlags[AFlag]:
-		{
-			Action = AAddAction
-			text = new(AddText(fr.Add))
-			Path1 = filepath.Join(basePath, TTodoFile)
-		}
+		Action = AAddAction
+		text = new(AddText(fr.Add))
+		Path1 = filepath.Join(basePath, TTodoFile)
 	case fr.setFlags[removeFlag], fr.setFlags[rFlag]:
-		{
-			Action = RemoveAction
-			receivedIds, err := removeArgs(fr.nargs)
-			if err != nil {
-				return Config{}, err
-			}
-			ids = receivedIds
-			Path1 = filepath.Join(basePath, TodoFile)
+		Action = RemoveAction
+		receivedIds, err := removeArgs(fr.nargs)
+		if err != nil {
+			return Config{}, err
 		}
+		ids = receivedIds
+		Path1 = filepath.Join(basePath, TodoFile)
 	case fr.setFlags[RemoveFlag], fr.setFlags[RFlag]:
-		{
-			Action = RRemoveAction
-			receivedIds, err := removeArgs(fr.nargs)
-			if err != nil {
-				return Config{}, err
-			}
-			ids = receivedIds
-			Path1 = filepath.Join(basePath, TTodoFile)
+		Action = RRemoveAction
+		receivedIds, err := removeArgs(fr.nargs)
+		if err != nil {
+			return Config{}, err
 		}
+		ids = receivedIds
+		Path1 = filepath.Join(basePath, TTodoFile)
 	case fr.setFlags[cFlag]:
-		{
-			Action = ChangeAction
-			id1 = new(TaskId(fr.change))
-			Path1 = filepath.Join(basePath, TodoFile)
-		}
+		Action = ChangeAction
+		id1 = new(TaskId(fr.change))
+		Path1 = filepath.Join(basePath, TodoFile)
 	case fr.setFlags[CFlag]:
-		{
-			Action = CChangeAction
-			id1 = new(TaskId(fr.Change))
-			Path1 = filepath.Join(basePath, TTodoFile)
-		}
+		Action = CChangeAction
+		id1 = new(TaskId(fr.Change))
+		Path1 = filepath.Join(basePath, TTodoFile)
 	case fr.setFlags[tsFlag]:
-		{
-			Action = TransferAction
-			id1 = new(TaskId(fr.transfer))
-			Path1 = filepath.Join(basePath, TodoFile)
-			Path2 = filepath.Join(basePath, TTodoFile)
-		}
+		Action = TransferAction
+		id1 = new(TaskId(fr.transfer))
+		Path1 = filepath.Join(basePath, TodoFile)
+		Path2 = filepath.Join(basePath, TTodoFile)
 	case fr.setFlags[tSFlag]:
-		{
-			Action = TTransferAction
-			id1 = new(TaskId(fr.Transfer))
-			Path1 = filepath.Join(basePath, TTodoFile)
-			Path2 = filepath.Join(basePath, TodoFile)
-		}
+		Action = TTransferAction
+		id1 = new(TaskId(fr.Transfer))
+		Path1 = filepath.Join(basePath, TTodoFile)
+		Path2 = filepath.Join(basePath, TodoFile)
 	case len(fr.nargs) == 2:
-		{
-			if fr.setFlags[SwapFlag] {
-				Action = SSwapAction
-				id1 = new(TaskId(toInt(fr.nargs[0])))
-				id2 = new(TaskId(toInt(fr.nargs[1])))
-				Path1 = filepath.Join(basePath, TTodoFile)
-				break
-			}
-
-			Action = SwapAction
+		if fr.setFlags[SwapFlag] {
+			Action = SSwapAction
 			id1 = new(TaskId(toInt(fr.nargs[0])))
 			id2 = new(TaskId(toInt(fr.nargs[1])))
-			Path1 = filepath.Join(basePath, TodoFile)
+			Path1 = filepath.Join(basePath, TTodoFile)
+			break
 		}
+
+		Action = SwapAction
+		id1 = new(TaskId(toInt(fr.nargs[0])))
+		id2 = new(TaskId(toInt(fr.nargs[1])))
+		Path1 = filepath.Join(basePath, TodoFile)
 	default:
 		return Config{}, ErrInvalidArgs
 	}
+
 	cfg := Config{Action, text, id1, id2, ids, Path1, Path2}
 
 	return cfg, nil

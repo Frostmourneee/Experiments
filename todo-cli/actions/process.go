@@ -1,5 +1,3 @@
-// should I store both files in COnfig? Or should I exclude filepathes from it and only do that in specific
-// func like Show() or SShow()?
 package action
 
 import (
