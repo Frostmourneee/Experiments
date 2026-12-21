@@ -8,7 +8,7 @@ import (
 	"path/filepath"
 )
 
-var (
+const (
 	Filepath  = "entries.txt"
 	sepsymb   = "#"
 	separator = " " + sepsymb + " "

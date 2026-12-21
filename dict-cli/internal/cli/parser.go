@@ -45,57 +45,57 @@ func Parse(args []string) (app.Command, error) {
 	}
 }
 
-func find(rest []string) (app.FindCommand, error) {
+func find(rest []string) (app.Command, error) {
 	if len(rest) == 0 {
-		return app.FindCommand{}, ErrNoArgsProvided
+		return nil, ErrNoArgsProvided
 	}
 
 	str := app.Join(rest)
 	return app.NewFindCommand(str), nil
 }
 
-func remove(rest []string) (app.RemoveCommand, error) {
+func remove(rest []string) (app.Command, error) {
 	if len(rest) == 0 {
-		return app.RemoveCommand{}, ErrNoArgsProvided
+		return nil, ErrNoArgsProvided
 	}
 
 	ids, err := app.ParseIDs(rest)
 	if err != nil {
-		return app.RemoveCommand{}, err
+		return nil, err
 	}
 
 	return app.NewRemoveCommand(ids), nil
 }
 
-func change(rest []string) (app.ChangeCommand, error) {
+func change(rest []string) (app.Command, error) {
 	if len(rest) != 1 {
-		return app.ChangeCommand{}, ErrInvalidArgsAmountToChange
+		return nil, ErrInvalidArgsAmountToChange
 	}
 
 	id, err := app.ParseID(rest[0])
 	if err != nil {
-		return app.ChangeCommand{}, err
+		return nil, err
 	}
 
 	return app.NewChangeCommand(id), nil
 }
 
-func add(rest []string) (app.AddCommand, error) {
+func add(rest []string) (app.Command, error) {
 	if len(rest) < 2 {
-		return app.AddCommand{}, ErrNotEnoughWords
+		return nil, ErrNotEnoughWords
 	}
 
 	term, expl, err := app.ParseAddArgs(rest)
 	if err != nil {
-		return app.AddCommand{}, err
+		return nil, err
 	}
 
 	return app.NewAddCommand(term, expl), nil
 }
 
-func show(rest []string) (app.ShowCommand, error) {
+func show(rest []string) (app.Command, error) {
 	if len(rest) != 0 {
-		return app.ShowCommand{}, ErrShowFlagReceivedArgs
+		return nil, ErrShowFlagReceivedArgs
 	}
 
 	return app.NewShowCommand(), nil

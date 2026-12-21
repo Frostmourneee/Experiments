@@ -1,4 +1,3 @@
-// How to reduce code repeats?
 package app
 
 import (
@@ -29,17 +28,20 @@ func (app *Application) find(needle string) error {
 			fmt.Fprintln(app.output, haystack)
 		}
 	}
+	if err := scanner.Err(); err != nil {
+		return err
+	}
 
 	return nil
 }
 
 func (app *Application) remove(ids []ItemID) error {
-	remover := func(id ItemID, line string) (string, bool) {
-		unique := make(map[ItemID]struct{})
-		for _, id := range ids {
-			unique[id] = struct{}{}
-		}
+	unique := make(map[ItemID]struct{})
+	for _, id := range ids {
+		unique[id] = struct{}{}
+	}
 
+	remover := func(id ItemID, line string) (string, bool) {
 		_, contains := unique[id]
 		return line, contains
 	}
@@ -137,6 +139,9 @@ func (app *Application) show() error {
 		if err != nil {
 			return err
 		}
+	}
+	if err := scanner.Err(); err != nil {
+		return err
 	}
 
 	if err := buf.Flush(); err != nil {
