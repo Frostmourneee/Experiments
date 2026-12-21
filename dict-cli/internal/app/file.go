@@ -43,7 +43,7 @@ func idxScan(scanner *bufio.Scanner) iter.Seq2[ItemID, string] {
 
 		line := 0
 		for scanner.Scan() {
-			if !yield(ItemID(line), scanner.Text()) {
+			if !yield(ItemID(line+1), scanner.Text()) {
 				return
 			}
 			line++
@@ -51,7 +51,11 @@ func idxScan(scanner *bufio.Scanner) iter.Seq2[ItemID, string] {
 	}
 }
 
-func changeLine(id ItemID, newline, path string) error {
+func greenStr(str string) string {
+	return fmt.Sprintf("%s%s%s", green, str, reset)
+}
+
+func rewriteFile(path string, transform lineTransform) error {
 	f, err := os.Open(path)
 	if err != nil {
 		return err
@@ -72,9 +76,11 @@ func changeLine(id ItemID, newline, path string) error {
 
 	scanner := bufio.NewScanner(f)
 	buf := bufio.NewWriter(tmp)
+
 	for idx, line := range idxScan(scanner) {
-		if idx+1 == id {
-			line = newline
+		line, skip := transform(idx, line)
+		if skip {
+			continue
 		}
 
 		fmt.Fprintln(buf, line)
@@ -82,7 +88,6 @@ func changeLine(id ItemID, newline, path string) error {
 	if err := scanner.Err(); err != nil {
 		return err
 	}
-
 	if err := buf.Flush(); err != nil {
 		return err
 	}
@@ -94,8 +99,4 @@ func changeLine(id ItemID, newline, path string) error {
 
 	cleanTmp = false
 	return nil
-}
-
-func greenStr(str string) string {
-	return fmt.Sprintf("%s%s%s", green, str, reset)
 }

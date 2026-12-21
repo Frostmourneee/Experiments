@@ -6,8 +6,6 @@ import (
 	"fmt"
 	"io"
 	"os"
-	"path/filepath"
-	"slices"
 	"strings"
 	"unicode"
 )
@@ -36,54 +34,17 @@ func (app *Application) find(needle string) error {
 }
 
 func (app *Application) remove(ids []ItemID) error {
-	ids = slices.Clone(ids)
-	slices.Sort(ids)
-	ids = slices.Compact(ids)
-
-	f, err := os.Open(app.dictPath)
-	if err != nil {
-		return err
-	}
-	defer f.Close()
-
-	tmp, err := os.CreateTemp(filepath.Dir(app.dictPath), "dict-*")
-	if err != nil {
-		return err
-	}
-	cleanTmp := true
-	defer func() {
-		tmp.Close()
-		if cleanTmp {
-			os.Remove(tmp.Name())
-		}
-	}()
-
-	scanner := bufio.NewScanner(f)
-	buf := bufio.NewWriter(tmp)
-
-	seenIdx := 0
-	for idx, line := range idxScan(scanner) {
-		if seenIdx < len(ids) && idx+1 == ids[seenIdx] {
-			seenIdx++
-			continue
+	remover := func(id ItemID, line string) (string, bool) {
+		unique := make(map[ItemID]struct{})
+		for _, id := range ids {
+			unique[id] = struct{}{}
 		}
 
-		fmt.Fprintln(buf, line)
-	}
-	if err := scanner.Err(); err != nil {
-		return err
-	}
-	if err := buf.Flush(); err != nil {
-		return err
+		_, contains := unique[id]
+		return line, contains
 	}
 
-	tmp.Close()
-	if err := os.Rename(tmp.Name(), app.dictPath); err != nil {
-		return err
-	}
-
-	cleanTmp = false
-	return nil
+	return rewriteFile(app.dictPath, remover)
 }
 
 func (app *Application) change(id ItemID) error {
@@ -96,7 +57,7 @@ func (app *Application) change(id ItemID) error {
 	var line string
 	scanner := bufio.NewScanner(f)
 	for i, str := range idxScan(scanner) {
-		if i+1 == id {
+		if i == id {
 			line = str
 			break
 		}
@@ -124,8 +85,22 @@ func (app *Application) change(id ItemID) error {
 		return ErrInvalidChangeLine
 	}
 	newline = capitalize(term) + separator + capitalize(expl)
-	return changeLine(id, newline, app.dictPath)
+
+	changer := func(idx ItemID, line string) (string, bool) {
+		if idx == id {
+			return newline, false
+		}
+
+		return line, false
+	}
+	return rewriteFile(app.dictPath, changer)
 }
+
+// func (app *Application) changeLine(id ItemID, newline string) error {
+// 	changer := lineChanger{lineID: id, newline: newline}
+//
+// 	return rewriteFile(app.dictPath, changer)
+// }
 
 func (app *Application) add(term TermString, expl ExplString) error {
 	if term == "" || expl == "" {
@@ -158,7 +133,7 @@ func (app *Application) show() error {
 		if !found {
 			return ErrSeparatorNotFound
 		}
-		_, err := fmt.Fprintf(buf, "%v. %s %s %s\n", i+1, term, greenStr(sepsymb), expl)
+		_, err := fmt.Fprintf(buf, "%v. %s %s %s\n", i, term, greenStr(sepsymb), expl)
 		if err != nil {
 			return err
 		}
