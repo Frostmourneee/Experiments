@@ -1,3 +1,4 @@
+// This mix of NewCommand and Command{} is weird?
 package cli
 
 import (
@@ -45,11 +46,12 @@ func Parse(args []string) (app.Command, error) {
 }
 
 func find(rest []string) (app.FindCommand, error) {
-	if len(rest) != 1 {
-		return app.FindCommand{}, ErrInvalidArgsAmountToFind
+	if len(rest) == 0 {
+		return app.FindCommand{}, ErrNoArgsProvided
 	}
 
-	return app.NewFindCommand(rest[0]), nil
+	str := app.Join(rest)
+	return app.NewFindCommand(str), nil
 }
 
 func remove(rest []string) (app.RemoveCommand, error) {

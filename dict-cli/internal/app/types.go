@@ -9,13 +9,13 @@ type TermString string
 type ExplString string
 
 func ParseAddArgs(args []string) (TermString, ExplString, error) {
-	if len(args) == 3 && args[0] == "to" {
+	if len(args) == 3 && (args[0] == "to" || args[0] == "To") {
 		expl := strings.Join(args[2:], "")
-		return TermString("to" + args[1]), ExplString(expl), nil
+		return TermString("To " + args[1]), ExplString(expl), nil
 	}
 
 	expl := strings.Join(args[1:], "")
-	return TermString(args[0]), ExplString(expl), nil
+	return TermString(capitalize(args[0])), ExplString(capitalize(expl)), nil
 }
 
 type ItemID int
@@ -46,4 +46,8 @@ func ParseIDs(args []string) ([]ItemID, error) {
 	}
 
 	return ids, nil
+}
+
+func Join(words []string) string {
+	return strings.Join(words, " ")
 }

@@ -59,5 +59,5 @@ func buildPath() (string, error) {
 		dataDir = filepath.Join(userDir, ".local", "share")
 	}
 
-	return filepath.Join(dataDir, "dict", "entries.txt"), nil
+	return filepath.Join(dataDir, "dict", app.Filepath), nil
 }
